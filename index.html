@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>電子木魚 · 功德無量</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0f0a;
+    --paper: #f4e8d0;
+    --paper-dark: #e8d7b3;
+    --red: #a82828;
+    --red-deep: #7a1a1a;
+    --gold: #c9a55c;
+    --gold-bright: #e8c573;
+    --wood: #6b3410;
+    --wood-dark: #3d1d08;
+    --shadow: rgba(40, 15, 5, 0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    font-family: 'Noto Serif TC', serif;
+    background:
+      radial-gradient(ellipse at top, #2d1810 0%, #1a0a05 60%, #0a0402 100%);
+    color: var(--paper);
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* 紙紋紋理 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 3px),
+      repeating-linear-gradient(90deg, transparent 0, transparent 2px, rgba(0,0,0,0.02) 2px, rgba(0,0,0,0.02) 3px);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* 邊框雲紋 */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 12px;
+    border: 1px solid rgba(201, 165, 92, 0.25);
+    outline: 1px solid rgba(201, 165, 92, 0.1);
+    outline-offset: 4px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .app {
+    position: relative;
+    z-index: 3;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 24px 20px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* 標題 */
+  .header {
+    text-align: center;
+    position: relative;
+  }
+
+  .header .title {
+    font-family: 'Ma Shan Zheng', 'Noto Serif TC', serif;
+    font-size: 38px;
+    color: var(--gold-bright);
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6), 0 0 20px rgba(232, 197, 115, 0.2);
+    margin-bottom: 4px;
+  }
+
+  .header .subtitle {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 0.5em;
+    text-indent: 0.5em;
+    opacity: 0.7;
+  }
+
+  .header .seal {
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    width: 38px;
+    height: 38px;
+    background: var(--red);
+    border: 2px solid var(--red-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Ma Shan Zheng', serif;
+    color: var(--paper);
+    font-size: 14px;
+    transform: rotate(-8deg);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    line-height: 1;
+  }
+
+  /* 計數區 */
+  .counter-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 20px 0 10px;
+  }
+
+  .counter-label {
+    font-family: 'ZCOOL XiaoWei', serif;
+    color: var(--gold);
+    font-size: 13px;
+    letter-spacing: 0.4em;
+    text-indent: 0.4em;
+    margin-bottom: 6px;
+    opacity: 0.85;
+  }
+
+  .counter {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 900;
+    font-size: 56px;
+    color: var(--gold-bright);
+    text-shadow:
+      0 0 20px rgba(232, 197, 115, 0.4),
+      0 2px 4px rgba(0,0,0,0.6);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.1s;
+  }
+
+  .counter.pulse { transform: scale(1.08); }
+
+  .stats {
+    display: flex;
+    gap: 18px;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    opacity: 0.75;
+  }
+
+  .stats span b {
+    color: var(--gold-bright);
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  /* 木魚 */
+  .muyu-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin: 8px 0;
+    min-height: 280px;
+  }
+
+  .muyu-wrap {
+    position: relative;
+    width: 320px;
+    height: 260px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .muyu-glow {
+    position: absolute;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(232, 197, 115, 0.18) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .muyu-wrap.tapping .muyu-glow { opacity: 1; }
+
+  /* 和尚層 */
+  .monk-layer {
+    position: absolute;
+    left: 8px;
+    bottom: 0;
+    width: 150px;
+    height: 220px;
+    z-index: 2;
+    pointer-events: none;
+    transform-origin: 60% 90%;
+    transition: transform 0.1s ease-out;
+  }
+
+  .muyu-wrap.tapping .monk-layer {
+    transform: translateY(2px);
+  }
+
+  /* 木槌（和尚手臂帶動） */
+  .monk-arm {
+    position: absolute;
+    left: 88px;
+    top: 78px;
+    width: 70px;
+    height: 90px;
+    transform-origin: 12px 12px;
+    transform: rotate(-55deg);
+    transition: transform 0.12s cubic-bezier(0.4, 0, 0.6, 1);
+    z-index: 3;
+  }
+
+  .muyu-wrap.tapping .monk-arm {
+    transform: rotate(-5deg);
+    transition: transform 0.06s ease-in;
+  }
+
+  /* 木魚層 */
+  .muyu-target {
+    position: absolute;
+    right: 8px;
+    bottom: 12px;
+    width: 180px;
+    height: 180px;
+    z-index: 1;
+  }
+
+  .muyu-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 20px rgba(0,0,0,0.6));
+    transition: transform 0.08s cubic-bezier(0.4, 0, 0.6, 1);
+    pointer-events: none;
+  }
+
+  .muyu-wrap.tapping .muyu-img {
+    transform: scale(0.94) translateY(3px);
+    transition: transform 0.06s ease-out;
+  }
+
+  /* 預設木魚 SVG 替身 */
+  .muyu-default {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 12px 20px rgba(0,0,0,0.6));
+    transition: transform 0.08s cubic-bezier(0.4, 0, 0.6, 1);
+  }
+
+  .muyu-wrap.tapping .muyu-default {
+    transform: scale(0.94) translateY(3px);
+  }
+
+  /* 蒲團底部光暈 */
+  .cushion {
+    position: absolute;
+    left: 50%;
+    bottom: -2px;
+    transform: translateX(-50%);
+    width: 280px;
+    height: 24px;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* 功德飛字 */
+  .merit-float {
+    position: absolute;
+    font-family: 'Ma Shan Zheng', serif;
+    color: var(--gold-bright);
+    font-size: 22px;
+    pointer-events: none;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6), 0 0 12px rgba(232, 197, 115, 0.5);
+    animation: floatUp 1.2s cubic-bezier(0.2, 0.5, 0.3, 1) forwards;
+    z-index: 10;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+    20% { opacity: 1; transform: translate(-50%, -10px) scale(1.1); }
+    100% { transform: translate(-50%, -90px) scale(0.9); opacity: 0; }
+  }
+
+  /* 漣漪 */
+  .ripple {
+    position: absolute;
+    border: 2px solid var(--gold-bright);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: rippleOut 0.7s ease-out forwards;
+  }
+
+  @keyframes rippleOut {
+    0% { width: 60px; height: 60px; opacity: 0.8; }
+    100% { width: 280px; height: 280px; opacity: 0; }
+  }
+
+  /* 工具列 */
+  .toolbar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 0 8px;
+    flex-wrap: wrap;
+  }
+
+  .tool-btn {
+    background: linear-gradient(180deg, #2a1a10 0%, #1a0d06 100%);
+    border: 1px solid var(--gold);
+    color: var(--gold-bright);
+    padding: 9px 14px;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+    position: relative;
+    box-shadow: inset 0 1px 0 rgba(232, 197, 115, 0.15);
+  }
+
+  .tool-btn:hover, .tool-btn.active {
+    background: linear-gradient(180deg, var(--red) 0%, var(--red-deep) 100%);
+    color: var(--gold-bright);
+    border-color: var(--gold-bright);
+  }
+
+  .tool-btn:active { transform: translateY(1px); }
+
+  /* 預設木魚切換條 */
+  .preset-bar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 0;
+    flex-wrap: wrap;
+  }
+
+  .preset-thumb {
+    width: 42px;
+    height: 42px;
+    border: 1.5px solid rgba(201, 165, 92, 0.4);
+    border-radius: 4px;
+    background: rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .preset-thumb svg, .preset-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .preset-thumb.active {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(232, 197, 115, 0.4);
+    transform: scale(1.08);
+  }
+
+  .preset-thumb .del-x {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 16px;
+    height: 16px;
+    background: var(--red);
+    color: white;
+    border-radius: 50%;
+    font-size: 10px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .preset-thumb.custom:hover .del-x { display: flex; }
+
+  /* 對話框遮罩 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(6px);
+  }
+
+  .modal-backdrop.show { display: flex; }
+
+  .modal {
+    background: linear-gradient(180deg, #1f1108 0%, #150a04 100%);
+    border: 1px solid var(--gold);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8), inset 0 1px 0 rgba(232, 197, 115, 0.15);
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    padding: 28px 24px 22px;
+  }
+
+  .modal h3 {
+    font-family: 'Ma Shan Zheng', serif;
+    color: var(--gold-bright);
+    font-size: 24px;
+    letter-spacing: 0.2em;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: none;
+    border: none;
+    color: var(--gold);
+    font-size: 24px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px 8px;
+  }
+
+  /* 裁切器 */
+  .cropper-area {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    background: #000;
+    overflow: hidden;
+    margin-bottom: 14px;
+    touch-action: none;
+  }
+
+  .cropper-canvas { width: 100%; height: 100%; display: block; }
+
+  .cropper-hint {
+    font-size: 11px;
+    color: var(--gold);
+    text-align: center;
+    opacity: 0.7;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .cropper-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .cropper-controls label {
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .cropper-controls input[type=range] {
+    flex: 1;
+    accent-color: var(--gold-bright);
+  }
+
+  .shape-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    justify-content: center;
+  }
+
+  .shape-tab {
+    background: transparent;
+    border: 1px solid rgba(201, 165, 92, 0.4);
+    color: var(--gold);
+    padding: 7px 14px;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .shape-tab.active {
+    background: linear-gradient(180deg, var(--red) 0%, var(--red-deep) 100%);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+
+  .upload-zone {
+    border: 2px dashed var(--gold);
+    padding: 30px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 14px;
+    border-radius: 4px;
+  }
+
+  .upload-zone:hover { background: rgba(201, 165, 92, 0.08); }
+
+  .upload-zone .big {
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: 32px;
+    color: var(--gold-bright);
+    margin-bottom: 6px;
+  }
+
+  .upload-zone .small {
+    font-size: 12px;
+    color: var(--gold);
+    opacity: 0.7;
+    letter-spacing: 0.1em;
+  }
+
+  #fileInput { display: none; }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-primary, .btn-secondary {
+    flex: 1;
+    padding: 11px;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, var(--red) 0%, var(--red-deep) 100%);
+    border: 1px solid var(--gold-bright);
+    color: var(--gold-bright);
+  }
+
+  .btn-primary:hover { box-shadow: 0 0 16px rgba(232, 197, 115, 0.3); }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+  }
+
+  .btn-secondary:hover { background: rgba(201, 165, 92, 0.1); }
+
+  /* 成就 / 主畫面動效 */
+  .achievement-pop {
+    position: fixed;
+    top: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-30px);
+    background: linear-gradient(180deg, #1f1108 0%, #150a04 100%);
+    border: 1.5px solid var(--gold-bright);
+    padding: 14px 22px 12px;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 24px rgba(232, 197, 115, 0.3);
+    border-radius: 4px;
+    text-align: center;
+    min-width: 220px;
+    transition: all 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  .achievement-pop.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .achievement-pop .pop-title {
+    font-family: 'Ma Shan Zheng', serif;
+    color: var(--gold-bright);
+    font-size: 20px;
+    letter-spacing: 0.2em;
+    margin-bottom: 4px;
+  }
+
+  .achievement-pop .pop-desc {
+    font-family: 'ZCOOL XiaoWei', serif;
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    opacity: 0.9;
+  }
+
+  .achievement-pop::before {
+    content: '✦';
+    color: var(--gold-bright);
+    font-size: 11px;
+    letter-spacing: 0.5em;
+    display: block;
+    margin-bottom: 2px;
+    opacity: 0.7;
+  }
+
+  /* 連擊光環 */
+  .combo-aura {
+    position: absolute;
+    inset: -40px;
+    border-radius: 50%;
+    background: radial-gradient(circle, transparent 40%, rgba(232, 197, 115, 0.18) 60%, transparent 80%);
+    opacity: 0;
+    pointer-events: none;
+    animation: auraPulse 1.5s ease-in-out infinite;
+  }
+
+  .muyu-wrap.combo-active .combo-aura { opacity: 1; }
+
+  @keyframes auraPulse {
+    0%, 100% { transform: scale(0.95); opacity: 0.5; }
+    50% { transform: scale(1.05); opacity: 1; }
+  }
+
+  /* 境界稱號顯示 */
+  .level-badge {
+    font-family: 'ZCOOL XiaoWei', serif;
+    color: var(--gold-bright);
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    margin-top: 3px;
+    opacity: 0.85;
+    transition: all 0.3s;
+  }
+
+  /* 隨機語錄 */
+  .quote-float {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Ma Shan Zheng', serif;
+    color: var(--gold-bright);
+    font-size: 18px;
+    letter-spacing: 0.2em;
+    text-shadow: 0 0 12px rgba(232, 197, 115, 0.6);
+    pointer-events: none;
+    opacity: 0;
+    animation: quoteShow 3s ease-out forwards;
+    z-index: 5;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  @keyframes quoteShow {
+    0% { opacity: 0; transform: translate(-50%, -40%); }
+    15% { opacity: 1; transform: translate(-50%, -50%); }
+    85% { opacity: 1; transform: translate(-50%, -55%); }
+    100% { opacity: 0; transform: translate(-50%, -65%); }
+  }
+
+  /* 睡覺 zzz */
+  .sleep-zzz {
+    position: absolute;
+    font-family: 'Ma Shan Zheng', serif;
+    color: var(--gold);
+    font-size: 18px;
+    opacity: 0.7;
+    pointer-events: none;
+    animation: zzzFloat 2.5s ease-out infinite;
+  }
+
+  @keyframes zzzFloat {
+    0% { opacity: 0; transform: translate(0, 0) rotate(-10deg); }
+    20% { opacity: 0.8; }
+    100% { opacity: 0; transform: translate(20px, -40px) rotate(15deg); }
+  }
+
+  /* 成就列表 */
+  .achieve-list {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .achieve-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 4px;
+    border-bottom: 1px solid rgba(201, 165, 92, 0.15);
+  }
+
+  .achieve-item:last-child { border-bottom: none; }
+
+  .achieve-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: 20px;
+    color: var(--gold);
+    background: rgba(0,0,0,0.3);
+  }
+
+  .achieve-item.unlocked .achieve-icon {
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+    background: rgba(168, 40, 40, 0.2);
+    box-shadow: 0 0 12px rgba(232, 197, 115, 0.3);
+  }
+
+  .achieve-info { flex: 1; min-width: 0; }
+
+  .achieve-name {
+    font-family: 'Ma Shan Zheng', serif;
+    color: var(--paper);
+    font-size: 16px;
+    letter-spacing: 0.15em;
+  }
+
+  .achieve-item:not(.unlocked) .achieve-name { opacity: 0.5; }
+
+  .achieve-desc {
+    font-family: 'ZCOOL XiaoWei', serif;
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+
+  .achieve-progress {
+    font-family: 'Noto Serif TC', serif;
+    color: var(--gold-bright);
+    font-size: 11px;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .achieve-item:not(.unlocked) .achieve-progress { color: var(--gold); opacity: 0.6; }
+
+  .achieve-summary {
+    text-align: center;
+    margin-bottom: 14px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(201, 165, 92, 0.2);
+    border-bottom: 1px solid rgba(201, 165, 92, 0.2);
+  }
+
+  .achieve-summary .big {
+    font-family: 'Ma Shan Zheng', serif;
+    color: var(--gold-bright);
+    font-size: 28px;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
+  }
+
+  .achieve-summary .small {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+
+  /* 木魚變色（境界越高顏色越騷） */
+  .muyu-wrap[data-tier="2"] { filter: hue-rotate(-10deg) saturate(1.1); }
+  .muyu-wrap[data-tier="3"] { filter: hue-rotate(-20deg) saturate(1.2) brightness(1.05); }
+  .muyu-wrap[data-tier="4"] { filter: hue-rotate(-30deg) saturate(1.3) brightness(1.1); }
+  .muyu-wrap[data-tier="5"] { filter: hue-rotate(-45deg) saturate(1.5) brightness(1.15) drop-shadow(0 0 12px rgba(232, 197, 115, 0.5)); }
+  .muyu-wrap[data-tier="6"] { filter: saturate(1.6) brightness(1.2) drop-shadow(0 0 20px rgba(232, 197, 115, 0.7)); }
+
+  /* 設定面板 */
+  /* 設定面板 */
+  .settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(201, 165, 92, 0.15);
+  }
+
+  .settings-row:last-child { border-bottom: none; }
+
+  .settings-label {
+    font-family: 'ZCOOL XiaoWei', serif;
+    color: var(--paper);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+  }
+
+  /* 切換開關 */
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    background: var(--gold);
+    border-radius: 50%;
+    transition: all 0.2s;
+  }
+
+  .switch.on { background: var(--red-deep); }
+  .switch.on::after { left: 22px; background: var(--gold-bright); }
+
+  /* ========== RWD ========== */
+
+  /* 超小手機 < 360px：壓縮一切 */
+  @media (max-width: 360px) {
+    .app { padding: 16px 12px; }
+    .header .title { font-size: 28px; letter-spacing: 0.2em; }
+    .header .subtitle { font-size: 10px; }
+    .header .seal { width: 32px; height: 32px; font-size: 12px; }
+    .counter { font-size: 42px; }
+    .counter-label, .level-badge { font-size: 11px; }
+    .muyu-wrap { width: 260px; height: 200px; }
+    .monk-layer { width: 120px; height: 175px; left: 4px; }
+    .muyu-target { width: 140px; height: 140px; right: 4px; bottom: 8px; }
+    .monk-arm { left: 70px; top: 62px; width: 60px; height: 80px; }
+    .tool-btn { padding: 7px 10px; font-size: 11px; letter-spacing: 0.1em; }
+    .preset-thumb { width: 36px; height: 36px; }
+  }
+
+  /* 小手機 360-480px：稍微縮小 */
+  @media (min-width: 360px) and (max-width: 480px) {
+    .muyu-wrap { width: 300px; height: 230px; }
+    .monk-layer { width: 140px; height: 200px; }
+    .muyu-target { width: 165px; height: 165px; }
+    .monk-arm { left: 84px; top: 74px; }
+  }
+
+  /* 手機橫向 / 小平板（橫向窄高） */
+  @media (orientation: landscape) and (max-height: 500px) {
+    body { overflow-y: auto; }
+    html, body { height: auto; }
+    .app {
+      height: auto;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "header header"
+        "counter muyu"
+        "tools tools";
+      max-width: 900px;
+      align-items: center;
+      gap: 8px 24px;
+      padding: 14px 20px;
+    }
+    .header { grid-area: header; }
+    .header .title { font-size: 28px; }
+    .counter-area { grid-area: counter; padding: 0; }
+    .muyu-stage { grid-area: muyu; min-height: 220px; }
+    .muyu-wrap { width: 280px; height: 220px; }
+    .monk-layer { width: 130px; height: 190px; }
+    .muyu-target { width: 155px; height: 155px; }
+    .monk-arm { left: 76px; top: 68px; }
+    .preset-bar, .toolbar { grid-area: tools; }
+    .preset-bar { align-self: end; }
+    .counter { font-size: 56px; }
+  }
+
+  /* 平板直立 / 大手機 580-768px */
+  @media (min-width: 580px) and (max-width: 900px) and (orientation: portrait) {
+    .app { max-width: 600px; padding: 32px 24px; }
+    .header .title { font-size: 44px; }
+    .header .subtitle { font-size: 13px; }
+    .counter { font-size: 68px; }
+    .muyu-wrap { width: 380px; height: 300px; }
+    .monk-layer { width: 175px; height: 250px; }
+    .muyu-target { width: 220px; height: 220px; right: 12px; }
+    .monk-arm { left: 105px; top: 92px; width: 85px; height: 110px; }
+    .tool-btn { padding: 11px 18px; font-size: 14px; }
+    .preset-thumb { width: 50px; height: 50px; }
+  }
+
+  /* 桌面 ≥ 900px：兩欄佈局，留出氣氛 */
+  @media (min-width: 900px) {
+    body::after { inset: 24px; }
+    .app {
+      max-width: 920px;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 1fr auto auto;
+      grid-template-areas:
+        "header header"
+        "counter muyu"
+        "presets presets"
+        "tools tools";
+      gap: 16px 40px;
+      align-items: center;
+      padding: 40px 60px;
+    }
+    .header { grid-area: header; text-align: center; }
+    .header .title { font-size: 46px; }
+    .header .subtitle { font-size: 14px; }
+    .counter-area { grid-area: counter; }
+    .counter { font-size: 84px; }
+    .counter-label { font-size: 14px; }
+    .level-badge { font-size: 14px; margin-top: 6px; }
+    .stats { font-size: 13px; margin-top: 14px; }
+    .muyu-stage { grid-area: muyu; }
+    .muyu-wrap { width: 440px; height: 340px; cursor: pointer; }
+    .monk-layer { width: 200px; height: 290px; }
+    .muyu-target { width: 250px; height: 250px; }
+    .monk-arm { left: 122px; top: 105px; width: 90px; height: 120px; }
+    .preset-bar { grid-area: presets; }
+    .preset-thumb { width: 56px; height: 56px; }
+    .toolbar { grid-area: tools; gap: 14px; }
+    .tool-btn { padding: 12px 22px; font-size: 15px; letter-spacing: 0.2em; }
+  }
+
+  /* 超寬桌面 ≥ 1280px */
+  @media (min-width: 1280px) {
+    .app { max-width: 1100px; padding: 60px 80px; }
+    .header .title { font-size: 56px; }
+    .muyu-wrap { width: 500px; height: 380px; }
+    .monk-layer { width: 230px; height: 330px; }
+    .muyu-target { width: 280px; height: 280px; }
+    .monk-arm { left: 138px; top: 120px; width: 100px; height: 130px; }
+  }
+
+  /* 高度極矮（< 600px）但寬度正常的情況 */
+  @media (max-height: 600px) and (min-width: 480px) {
+    .muyu-stage { min-height: 200px; }
+    .muyu-wrap { width: 260px; height: 200px; }
+    .monk-layer { width: 120px; height: 175px; }
+    .muyu-target { width: 140px; height: 140px; }
+    .monk-arm { left: 70px; top: 62px; }
+    .counter { font-size: 40px; }
+    .header .title { font-size: 26px; }
+  }
+
+  /* 高螢幕（≥ 800px 高，沒被其他規則覆蓋時） */
+  @media (min-height: 800px) and (max-width: 580px) {
+    .muyu-wrap { width: 340px; height: 270px; }
+    .monk-layer { width: 160px; height: 230px; }
+    .muyu-target { width: 190px; height: 190px; }
+    .monk-arm { left: 94px; top: 82px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 標題 -->
+  <header class="header">
+    <div class="title">電子木魚</div>
+    <div class="subtitle">敲一敲 功德 +1</div>
+    <div class="seal">禪</div>
+  </header>
+
+  <!-- 計數 + 木魚 -->
+  <main class="muyu-stage">
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <div class="counter-area">
+        <div class="counter-label">功 德</div>
+        <div class="counter" id="counter">0</div>
+        <div class="level-badge" id="levelBadge">— 凡 夫 —</div>
+        <div class="stats">
+          <span><b id="todayCount">0</b>今日</span>
+          <span><b id="bestStreak">0</b>連擊</span>
+        </div>
+      </div>
+
+      <div class="muyu-wrap" id="muyuWrap">
+        <div class="combo-aura"></div>
+        <div class="cushion"></div>
+        <div class="muyu-glow"></div>
+
+        <!-- 和尚（坐姿，身體不動） -->
+        <svg class="monk-layer" viewBox="0 0 150 220" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="robeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#d4732a"/>
+              <stop offset="50%" stop-color="#a8541c"/>
+              <stop offset="100%" stop-color="#6b3410"/>
+            </linearGradient>
+            <linearGradient id="robeSash" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e8c573"/>
+              <stop offset="100%" stop-color="#a87a2a"/>
+            </linearGradient>
+            <radialGradient id="skinGrad" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#f5d8a8"/>
+              <stop offset="100%" stop-color="#d4a874"/>
+            </radialGradient>
+          </defs>
+
+          <!-- 袈裟下襬（盤腿） -->
+          <ellipse cx="75" cy="195" rx="65" ry="22" fill="#5a2808"/>
+          <path d="M 18 195 Q 20 150 45 130 L 105 130 Q 130 150 132 195 Q 130 210 75 212 Q 20 210 18 195 Z" fill="url(#robeGrad)"/>
+
+          <!-- 盤腿膝蓋 -->
+          <ellipse cx="35" cy="180" rx="18" ry="14" fill="#8a4014"/>
+          <ellipse cx="115" cy="180" rx="18" ry="14" fill="#8a4014"/>
+
+          <!-- 身體 -->
+          <path d="M 38 132 Q 35 100 55 90 L 95 90 Q 115 100 112 132 Q 110 155 75 158 Q 40 155 38 132 Z" fill="url(#robeGrad)"/>
+
+          <!-- 金黃腰帶/領口 -->
+          <path d="M 50 90 Q 75 95 100 90 L 95 105 Q 75 110 55 105 Z" fill="url(#robeSash)"/>
+          <rect x="72" y="95" width="6" height="35" fill="url(#robeSash)" opacity="0.85"/>
+
+          <!-- 左手（持珠，放在腿上） -->
+          <ellipse cx="35" cy="148" rx="12" ry="10" fill="url(#skinGrad)"/>
+          <!-- 念珠 -->
+          <circle cx="28" cy="145" r="2" fill="#3a1a08"/>
+          <circle cx="32" cy="142" r="2" fill="#3a1a08"/>
+          <circle cx="36" cy="141" r="2" fill="#3a1a08"/>
+          <circle cx="40" cy="143" r="2" fill="#3a1a08"/>
+          <circle cx="42" cy="147" r="2.5" fill="#c9a55c"/>
+
+          <!-- 脖子 -->
+          <rect x="68" y="78" width="14" height="14" fill="url(#skinGrad)"/>
+
+          <!-- 頭（光頭） -->
+          <ellipse cx="75" cy="55" rx="28" ry="32" fill="url(#skinGrad)"/>
+          <!-- 戒疤 -->
+          <circle cx="68" cy="32" r="1.5" fill="#a82828"/>
+          <circle cx="75" cy="30" r="1.5" fill="#a82828"/>
+          <circle cx="82" cy="32" r="1.5" fill="#a82828"/>
+
+          <!-- 耳朵 -->
+          <ellipse cx="48" cy="58" rx="5" ry="9" fill="url(#skinGrad)"/>
+          <ellipse cx="48" cy="60" rx="2" ry="5" fill="#b88a5a" opacity="0.5"/>
+          <ellipse cx="102" cy="58" rx="5" ry="9" fill="url(#skinGrad)"/>
+          <ellipse cx="102" cy="60" rx="2" ry="5" fill="#b88a5a" opacity="0.5"/>
+
+          <!-- 眉毛（慈眉） -->
+          <path d="M 58 50 Q 64 47 70 50" stroke="#2a1808" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 80 50 Q 86 47 92 50" stroke="#2a1808" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+          <!-- 閉眼（瞇眼禪定） -->
+          <path d="M 60 60 Q 65 62 70 60" stroke="#2a1808" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M 80 60 Q 85 62 90 60" stroke="#2a1808" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+          <!-- 鼻子 -->
+          <path d="M 73 64 Q 75 70 77 64" stroke="#b88a5a" stroke-width="1" fill="none"/>
+
+          <!-- 嘴（微笑） -->
+          <path d="M 68 76 Q 75 79 82 76" stroke="#7a3812" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+          <!-- 臉頰紅暈 -->
+          <ellipse cx="55" cy="68" rx="5" ry="3" fill="#e89a8a" opacity="0.4"/>
+          <ellipse cx="95" cy="68" rx="5" ry="3" fill="#e89a8a" opacity="0.4"/>
+        </svg>
+
+        <!-- 和尚的右手 + 木槌（會跟著敲擊擺動） -->
+        <svg class="monk-arm" viewBox="0 0 70 90" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="armRobe" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#c46824"/>
+              <stop offset="100%" stop-color="#8a4014"/>
+            </linearGradient>
+            <linearGradient id="mallet" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#c97a3a"/>
+              <stop offset="100%" stop-color="#5a2808"/>
+            </linearGradient>
+          </defs>
+          <!-- 手臂 -->
+          <path d="M 6 6 Q 4 16 8 28 L 22 38 Q 28 40 30 36 L 16 14 Q 12 6 6 6 Z" fill="url(#armRobe)"/>
+          <!-- 手腕袖口金邊 -->
+          <ellipse cx="26" cy="37" rx="6" ry="3" fill="#e8c573" transform="rotate(60 26 37)"/>
+          <!-- 手 -->
+          <ellipse cx="30" cy="42" rx="6" ry="5" fill="#f5d8a8"/>
+          <!-- 木槌柄 -->
+          <rect x="29" y="42" width="3" height="32" fill="url(#mallet)" rx="1.5"/>
+          <!-- 木槌頭 -->
+          <ellipse cx="30.5" cy="78" rx="9" ry="8" fill="url(#mallet)"/>
+          <ellipse cx="28" cy="74" rx="3" ry="2" fill="#e8c573" opacity="0.4"/>
+          <!-- 木槌綁帶（紅） -->
+          <rect x="28" y="68" width="5" height="2" fill="#a82828"/>
+        </svg>
+
+        <!-- 木魚（縮小放右側） -->
+        <div class="muyu-target">
+          <svg class="muyu-default" id="muyuDefault" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bodyGrad" cx="50%" cy="40%" r="55%">
+                <stop offset="0%" stop-color="#a8541c"/>
+                <stop offset="60%" stop-color="#6b3410"/>
+                <stop offset="100%" stop-color="#3d1d08"/>
+              </radialGradient>
+              <radialGradient id="mouthGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#1a0a02"/>
+                <stop offset="100%" stop-color="#3d1d08"/>
+              </radialGradient>
+              <linearGradient id="topGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#c97a3a"/>
+                <stop offset="100%" stop-color="#7a3812"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy="120" rx="78" ry="60" fill="url(#bodyGrad)"/>
+            <path d="M 30 110 Q 100 100 170 110" stroke="#3d1d08" stroke-width="1" fill="none" opacity="0.5"/>
+            <path d="M 28 130 Q 100 120 172 130" stroke="#3d1d08" stroke-width="1" fill="none" opacity="0.5"/>
+            <path d="M 32 150 Q 100 142 168 150" stroke="#3d1d08" stroke-width="1" fill="none" opacity="0.5"/>
+            <ellipse cx="100" cy="108" rx="55" ry="14" fill="url(#mouthGrad)"/>
+            <ellipse cx="100" cy="106" rx="50" ry="10" fill="#0a0402"/>
+            <ellipse cx="100" cy="80" rx="38" ry="10" fill="url(#topGrad)"/>
+            <ellipse cx="100" cy="155" rx="70" ry="6" fill="#a82828" opacity="0.7"/>
+            <ellipse cx="100" cy="155" rx="70" ry="3" fill="#c9a55c" opacity="0.5"/>
+            <ellipse cx="75" cy="100" rx="20" ry="8" fill="#e8c573" opacity="0.15"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 預設木魚切換 -->
+  <div class="preset-bar" id="presetBar"></div>
+
+  <!-- 工具列 -->
+  <div class="toolbar">
+    <button class="tool-btn" id="btnUpload">上傳自己的</button>
+    <button class="tool-btn" id="btnAchieve">成就</button>
+    <button class="tool-btn" id="btnSettings">設定</button>
+    <button class="tool-btn" id="btnReset">歸零</button>
+  </div>
+</div>
+
+<!-- 上傳裁切 Modal -->
+<div class="modal-backdrop" id="uploadModal">
+  <div class="modal">
+    <button class="modal-close" data-close="uploadModal">×</button>
+    <h3>上傳木魚圖</h3>
+    <div id="uploadStep1">
+      <div class="upload-zone" id="uploadZone">
+        <div class="big">＋</div>
+        <div class="small">點此選擇圖片　·　支援 JPG / PNG</div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*">
+    </div>
+    <div id="uploadStep2" style="display:none;">
+      <div class="shape-tabs">
+        <button class="shape-tab active" data-shape="circle">⬤ 圓形</button>
+        <button class="shape-tab" data-shape="square">■ 方形</button>
+      </div>
+      <div class="cropper-area" id="cropperArea">
+        <canvas class="cropper-canvas" id="cropperCanvas"></canvas>
+      </div>
+      <div class="cropper-hint">拖曳移動 · 滑桿縮放</div>
+      <div class="cropper-controls">
+        <label>縮放</label>
+        <input type="range" id="zoomSlider" min="50" max="300" value="100">
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" id="cropCancel">重選</button>
+        <button class="btn-primary" id="cropConfirm">確定使用</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 成就 Modal -->
+<div class="modal-backdrop" id="achieveModal">
+  <div class="modal">
+    <button class="modal-close" data-close="achieveModal">×</button>
+    <h3>修　行　錄</h3>
+    <div class="achieve-summary">
+      <div class="big" id="achieveTier">— 凡 夫 —</div>
+      <div class="small">已解鎖 <span id="achieveCount">0</span> / <span id="achieveTotal">0</span></div>
+    </div>
+    <div class="achieve-list" id="achieveList"></div>
+  </div>
+</div>
+
+<!-- 設定 Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <button class="modal-close" data-close="settingsModal">×</button>
+    <h3>設　定</h3>
+    <div class="settings-row">
+      <span class="settings-label">音效</span>
+      <div class="switch on" id="swSound"></div>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">震動回饋（手機）</span>
+      <div class="switch on" id="swVibrate"></div>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">飛字「功德 +1」</span>
+      <div class="switch on" id="swFloat"></div>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">點擊漣漪</span>
+      <div class="switch on" id="swRipple"></div>
+    </div>
+    <div style="margin-top:18px;">
+      <button class="btn-secondary" style="width:100%;" id="btnResetAll">清除全部資料</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============== 狀態 ==============
+const state = {
+  count: parseInt(localStorage.getItem('muyu_count') || '0', 10),
+  todayCount: 0,
+  todayDate: localStorage.getItem('muyu_today_date') || '',
+  bestStreak: parseInt(localStorage.getItem('muyu_best_streak') || '0', 10),
+  currentStreak: 0,
+  lastTapTime: 0,
+  customImages: JSON.parse(localStorage.getItem('muyu_customs') || '[]'),
+  currentImage: localStorage.getItem('muyu_current') || 'default',
+  settings: JSON.parse(localStorage.getItem('muyu_settings') || '{"sound":true,"vibrate":true,"float":true,"ripple":true}'),
+  achievements: JSON.parse(localStorage.getItem('muyu_achievements') || '[]'),
+  midnightTapped: localStorage.getItem('muyu_midnight') === '1',
+};
+
+// 今日重置
+const today = new Date().toDateString();
+if (state.todayDate !== today) {
+  state.todayDate = today;
+  state.todayCount = 0;
+} else {
+  state.todayCount = parseInt(localStorage.getItem('muyu_today_count') || '0', 10);
+}
+
+// ============== 境界系統 ==============
+const TIERS = [
+  { name: '凡　夫', threshold: 0 },
+  { name: '小沙彌', threshold: 50 },
+  { name: '行　者', threshold: 200 },
+  { name: '比　丘', threshold: 500 },
+  { name: '法　師', threshold: 1500 },
+  { name: '禪　師', threshold: 5000 },
+  { name: '高　僧', threshold: 15000 },
+  { name: '功德圓滿', threshold: 50000 },
+];
+
+function getCurrentTier() {
+  let idx = 0;
+  for (let i = TIERS.length - 1; i >= 0; i--) {
+    if (state.count >= TIERS[i].threshold) { idx = i; break; }
+  }
+  return idx;
+}
+
+// ============== 成就清單 ==============
+const ACHIEVEMENTS = [
+  { id: 'first',      icon: '一', name: '初　心', desc: '敲下第一聲', check: () => state.count >= 1 },
+  { id: 'hundred',    icon: '百', name: '百日修行', desc: '累積 100 功德', check: () => state.count >= 100 },
+  { id: 'thousand',   icon: '千', name: '千錘百鍊', desc: '累積 1000 功德', check: () => state.count >= 1000 },
+  { id: 'tenK',       icon: '萬', name: '功德萬千', desc: '累積 10000 功德', check: () => state.count >= 10000 },
+  { id: 'today50',    icon: '日', name: '日課', desc: '一日內敲 50 下', check: () => state.todayCount >= 50 },
+  { id: 'today200',   icon: '勤', name: '精進不懈', desc: '一日內敲 200 下', check: () => state.todayCount >= 200 },
+  { id: 'streak10',   icon: '連', name: '連珠十響', desc: '達成 10 連擊', check: () => state.bestStreak >= 10 },
+  { id: 'streak50',   icon: '韻', name: '行雲流水', desc: '達成 50 連擊', check: () => state.bestStreak >= 50 },
+  { id: 'streak100',  icon: '神', name: '神乎其技', desc: '達成 100 連擊', check: () => state.bestStreak >= 100 },
+  { id: 'midnight',   icon: '夜', name: '夜半參禪', desc: '凌晨 0-5 時敲木魚', check: () => state.midnightTapped },
+  { id: 'custom',     icon: '緣', name: '隨　心', desc: '上傳自己的木魚圖', check: () => state.customImages.length >= 1 },
+  { id: 'allTiers',   icon: '圓', name: '功德圓滿', desc: '抵達最高境界', check: () => getCurrentTier() === TIERS.length - 1 },
+];
+
+function getAchievementProgress(a) {
+  // 顯示進度數字
+  const map = {
+    first: `${Math.min(state.count, 1)}/1`,
+    hundred: `${Math.min(state.count, 100)}/100`,
+    thousand: `${Math.min(state.count, 1000)}/1000`,
+    tenK: `${Math.min(state.count, 10000)}/10000`,
+    today50: `${Math.min(state.todayCount, 50)}/50`,
+    today200: `${Math.min(state.todayCount, 200)}/200`,
+    streak10: `${Math.min(state.bestStreak, 10)}/10`,
+    streak50: `${Math.min(state.bestStreak, 50)}/50`,
+    streak100: `${Math.min(state.bestStreak, 100)}/100`,
+    midnight: state.midnightTapped ? '✓' : '—',
+    custom: `${Math.min(state.customImages.length, 1)}/1`,
+    allTiers: state.count >= TIERS[TIERS.length-1].threshold ? '✓' : `${state.count}/${TIERS[TIERS.length-1].threshold}`,
+  };
+  return map[a.id] || '';
+}
+
+// ============== 隨機語錄 ==============
+const QUOTES = [
+  '阿彌陀佛', '善哉善哉', '南無觀世音', '萬法皆空', '一切隨緣',
+  '心如止水', '色即是空', '苦海無邊', '回頭是岸', '放下執念',
+  '功德無量', '靜　', '禪　', '空　', '悟　',
+];
+
+// ============== DOM ==============
+const $ = id => document.getElementById(id);
+const counterEl = $('counter');
+const todayEl = $('todayCount');
+const bestStreakEl = $('bestStreak');
+const muyuWrap = $('muyuWrap');
+const muyuDefault = $('muyuDefault');
+const presetBar = $('presetBar');
+
+// ============== 渲染 ==============
+function render() {
+  counterEl.textContent = state.count.toLocaleString();
+  todayEl.textContent = state.todayCount;
+  bestStreakEl.textContent = state.bestStreak;
+  renderPresets();
+  renderCurrentImage();
+  renderSwitches();
+  renderTier();
+}
+
+function renderTier() {
+  const idx = getCurrentTier();
+  $('levelBadge').textContent = '— ' + TIERS[idx].name + ' —';
+  muyuWrap.setAttribute('data-tier', idx);
+}
+
+// ============== 成就彈窗 ==============
+let popQueue = [];
+let popping = false;
+function popAchievement(title, desc) {
+  popQueue.push({ title, desc });
+  if (!popping) processPop();
+}
+function processPop() {
+  if (popQueue.length === 0) { popping = false; return; }
+  popping = true;
+  const { title, desc } = popQueue.shift();
+  const pop = document.createElement('div');
+  pop.className = 'achievement-pop';
+  pop.innerHTML = `<div class="pop-title">${title}</div><div class="pop-desc">${desc}</div>`;
+  document.body.appendChild(pop);
+  requestAnimationFrame(() => pop.classList.add('show'));
+  setTimeout(() => {
+    pop.classList.remove('show');
+    setTimeout(() => { pop.remove(); processPop(); }, 400);
+  }, 2200);
+}
+
+function checkAchievements() {
+  let newly = [];
+  for (const a of ACHIEVEMENTS) {
+    if (!state.achievements.includes(a.id) && a.check()) {
+      state.achievements.push(a.id);
+      newly.push(a);
+    }
+  }
+  if (newly.length > 0) {
+    localStorage.setItem('muyu_achievements', JSON.stringify(state.achievements));
+    newly.forEach(a => popAchievement('解鎖 · ' + a.name, a.desc));
+  }
+}
+
+function checkTierUp(oldTier) {
+  const newTier = getCurrentTier();
+  if (newTier > oldTier) {
+    popAchievement('晉升 · ' + TIERS[newTier].name.replace('　',''), '已達 ' + TIERS[newTier].threshold + ' 功德');
+    if (state.settings.vibrate && navigator.vibrate) navigator.vibrate([30, 50, 80]);
+    renderTier();
+  }
+}
+
+// ============== 成就 Modal 渲染 ==============
+function renderAchievements() {
+  const tier = getCurrentTier();
+  $('achieveTier').textContent = '— ' + TIERS[tier].name + ' —';
+  $('achieveCount').textContent = state.achievements.length;
+  $('achieveTotal').textContent = ACHIEVEMENTS.length;
+
+  const list = $('achieveList');
+  list.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const unlocked = state.achievements.includes(a.id);
+    const item = document.createElement('div');
+    item.className = 'achieve-item' + (unlocked ? ' unlocked' : '');
+    item.innerHTML = `
+      <div class="achieve-icon">${unlocked ? a.icon : '？'}</div>
+      <div class="achieve-info">
+        <div class="achieve-name">${unlocked ? a.name : '？？？'}</div>
+        <div class="achieve-desc">${a.desc}</div>
+        <div class="achieve-progress">${getAchievementProgress(a)}</div>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+// ============== 語錄 / 睡覺彩蛋 ==============
+let idleTimer = null;
+let zzzEl = null;
+
+function resetIdle() {
+  if (zzzEl) { zzzEl.remove(); zzzEl = null; }
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(showSleep, 30000); // 30 秒不點 → 睡著
+}
+
+function showSleep() {
+  if (zzzEl) return;
+  zzzEl = document.createElement('div');
+  zzzEl.className = 'sleep-zzz';
+  zzzEl.textContent = 'Z';
+  zzzEl.style.left = '50%';
+  zzzEl.style.top = '20%';
+  muyuWrap.appendChild(zzzEl);
+}
+
+function maybeShowQuote() {
+  // 每 10 下隨機出現語錄
+  if (state.count > 0 && state.count % 10 === 0 && Math.random() < 0.6) {
+    const q = document.createElement('div');
+    q.className = 'quote-float';
+    q.textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+    muyuWrap.appendChild(q);
+    setTimeout(() => q.remove(), 3000);
+  }
+}
+
+function renderSwitches() {
+  ['sound', 'vibrate', 'float', 'ripple'].forEach(k => {
+    const sw = $('sw' + k.charAt(0).toUpperCase() + k.slice(1));
+    sw.classList.toggle('on', state.settings[k]);
+  });
+}
+
+function renderPresets() {
+  presetBar.innerHTML = '';
+  // 預設項
+  const presets = [
+    { id: 'default', svg: defaultMuyuSVG(28) },
+    { id: 'stone', svg: stoneMuyuSVG(28) },
+    { id: 'jade', svg: jadeMuyuSVG(28) },
+  ];
+  presets.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'preset-thumb' + (state.currentImage === p.id ? ' active' : '');
+    div.innerHTML = p.svg;
+    div.onclick = () => switchImage(p.id);
+    presetBar.appendChild(div);
+  });
+  // 使用者上傳的
+  state.customImages.forEach((dataUrl, idx) => {
+    const div = document.createElement('div');
+    const id = 'custom_' + idx;
+    div.className = 'preset-thumb custom' + (state.currentImage === id ? ' active' : '');
+    div.innerHTML = `<img src="${dataUrl}"><span class="del-x">×</span>`;
+    div.onclick = (e) => {
+      if (e.target.classList.contains('del-x')) {
+        e.stopPropagation();
+        deleteCustom(idx);
+      } else {
+        switchImage(id);
+      }
+    };
+    presetBar.appendChild(div);
+  });
+}
+
+function renderCurrentImage() {
+  // 移除舊圖
+  const target = document.querySelector('.muyu-target');
+  const old = target.querySelector('img.muyu-img');
+  if (old) old.remove();
+  muyuDefault.style.display = 'none';
+
+  if (state.currentImage === 'default') {
+    muyuDefault.innerHTML = innerOfSVG(defaultMuyuSVG(200));
+    muyuDefault.style.display = 'block';
+  } else if (state.currentImage === 'stone') {
+    muyuDefault.innerHTML = innerOfSVG(stoneMuyuSVG(200));
+    muyuDefault.style.display = 'block';
+  } else if (state.currentImage === 'jade') {
+    muyuDefault.innerHTML = innerOfSVG(jadeMuyuSVG(200));
+    muyuDefault.style.display = 'block';
+  } else if (state.currentImage.startsWith('custom_')) {
+    const idx = parseInt(state.currentImage.split('_')[1], 10);
+    const dataUrl = state.customImages[idx];
+    if (dataUrl) {
+      const img = document.createElement('img');
+      img.src = dataUrl;
+      img.className = 'muyu-img';
+      target.appendChild(img);
+    } else {
+      state.currentImage = 'default';
+      renderCurrentImage();
+    }
+  }
+}
+
+function innerOfSVG(svgString) {
+  // 取出 <svg>...</svg> 內容
+  const m = svgString.match(/<svg[^>]*>([\s\S]*)<\/svg>/);
+  return m ? m[1] : '';
+}
+
+function switchImage(id) {
+  state.currentImage = id;
+  localStorage.setItem('muyu_current', id);
+  renderPresets();
+  renderCurrentImage();
+}
+
+function deleteCustom(idx) {
+  if (!confirm('刪除這張圖？')) return;
+  state.customImages.splice(idx, 1);
+  localStorage.setItem('muyu_customs', JSON.stringify(state.customImages));
+  if (state.currentImage === 'custom_' + idx) {
+    state.currentImage = 'default';
+    localStorage.setItem('muyu_current', 'default');
+  }
+  // 重新映射 ID
+  if (state.currentImage.startsWith('custom_')) {
+    const cur = parseInt(state.currentImage.split('_')[1], 10);
+    if (cur > idx) {
+      state.currentImage = 'custom_' + (cur - 1);
+      localStorage.setItem('muyu_current', state.currentImage);
+    }
+  }
+  renderPresets();
+  renderCurrentImage();
+}
+
+// ============== 預設木魚 SVG ==============
+function defaultMuyuSVG(size) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bg1_${size}" cx="50%" cy="40%" r="55%">
+        <stop offset="0%" stop-color="#a8541c"/><stop offset="60%" stop-color="#6b3410"/><stop offset="100%" stop-color="#3d1d08"/>
+      </radialGradient>
+      <linearGradient id="tg1_${size}" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#c97a3a"/><stop offset="100%" stop-color="#7a3812"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="100" cy="120" rx="78" ry="60" fill="url(#bg1_${size})"/>
+    <path d="M 30 110 Q 100 100 170 110" stroke="#3d1d08" stroke-width="1" fill="none" opacity="0.5"/>
+    <path d="M 28 130 Q 100 120 172 130" stroke="#3d1d08" stroke-width="1" fill="none" opacity="0.5"/>
+    <path d="M 32 150 Q 100 142 168 150" stroke="#3d1d08" stroke-width="1" fill="none" opacity="0.5"/>
+    <ellipse cx="100" cy="108" rx="55" ry="14" fill="#1a0a02"/>
+    <ellipse cx="100" cy="106" rx="50" ry="10" fill="#0a0402"/>
+    <ellipse cx="100" cy="80" rx="38" ry="10" fill="url(#tg1_${size})"/>
+    <ellipse cx="100" cy="155" rx="70" ry="6" fill="#a82828" opacity="0.7"/>
+    <ellipse cx="100" cy="155" rx="70" ry="3" fill="#c9a55c" opacity="0.5"/>
+    <ellipse cx="75" cy="100" rx="20" ry="8" fill="#e8c573" opacity="0.15"/>
+  </svg>`;
+}
+
+function stoneMuyuSVG(size) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bg2_${size}" cx="50%" cy="40%" r="55%">
+        <stop offset="0%" stop-color="#8a8a8a"/><stop offset="60%" stop-color="#4a4a4a"/><stop offset="100%" stop-color="#2a2a2a"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="100" cy="120" rx="78" ry="60" fill="url(#bg2_${size})"/>
+    <ellipse cx="100" cy="108" rx="55" ry="14" fill="#1a1a1a"/>
+    <ellipse cx="100" cy="106" rx="50" ry="10" fill="#0a0a0a"/>
+    <ellipse cx="100" cy="80" rx="38" ry="10" fill="#5a5a5a"/>
+    <circle cx="65" cy="135" r="3" fill="#2a2a2a" opacity="0.6"/>
+    <circle cx="140" cy="145" r="2" fill="#2a2a2a" opacity="0.6"/>
+    <circle cx="110" cy="155" r="2" fill="#2a2a2a" opacity="0.5"/>
+    <ellipse cx="100" cy="155" rx="70" ry="6" fill="#a82828" opacity="0.6"/>
+    <ellipse cx="100" cy="155" rx="70" ry="3" fill="#c9a55c" opacity="0.5"/>
+    <ellipse cx="75" cy="100" rx="20" ry="8" fill="#ffffff" opacity="0.1"/>
+  </svg>`;
+}
+
+function jadeMuyuSVG(size) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bg3_${size}" cx="50%" cy="40%" r="55%">
+        <stop offset="0%" stop-color="#7ec8a8"/><stop offset="60%" stop-color="#3d8060"/><stop offset="100%" stop-color="#1f4d3a"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="100" cy="120" rx="78" ry="60" fill="url(#bg3_${size})"/>
+    <ellipse cx="100" cy="108" rx="55" ry="14" fill="#0f3022"/>
+    <ellipse cx="100" cy="106" rx="50" ry="10" fill="#0a1f15"/>
+    <ellipse cx="100" cy="80" rx="38" ry="10" fill="#5ba888"/>
+    <ellipse cx="100" cy="155" rx="70" ry="6" fill="#c9a55c" opacity="0.7"/>
+    <ellipse cx="100" cy="155" rx="70" ry="3" fill="#e8c573" opacity="0.5"/>
+    <ellipse cx="75" cy="100" rx="22" ry="9" fill="#ffffff" opacity="0.25"/>
+    <ellipse cx="130" cy="140" rx="10" ry="4" fill="#ffffff" opacity="0.1"/>
+  </svg>`;
+}
+
+// ============== 音效（Web Audio 合成「叩」聲） ==============
+let audioCtx = null;
+function playKnock() {
+  if (!state.settings.sound) return;
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  const ctx = audioCtx;
+  const now = ctx.currentTime;
+
+  // 主木質敲擊音：用幾個正弦+雜訊
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+
+  osc1.type = 'sine';
+  osc1.frequency.setValueAtTime(180, now);
+  osc1.frequency.exponentialRampToValueAtTime(80, now + 0.15);
+
+  osc2.type = 'triangle';
+  osc2.frequency.setValueAtTime(320, now);
+  osc2.frequency.exponentialRampToValueAtTime(120, now + 0.1);
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(800, now);
+  filter.Q.value = 1.5;
+
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.45, now + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+  osc1.connect(filter);
+  osc2.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc1.start(now); osc1.stop(now + 0.3);
+  osc2.start(now); osc2.stop(now + 0.15);
+
+  // 加一點雜訊增加木頭質感
+  const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate);
+  const data = noiseBuf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/data.length, 3);
+  const noise = ctx.createBufferSource();
+  const noiseGain = ctx.createGain();
+  const noiseFilter = ctx.createBiquadFilter();
+  noiseFilter.type = 'bandpass';
+  noiseFilter.frequency.value = 1500;
+  noise.buffer = noiseBuf;
+  noise.connect(noiseFilter);
+  noiseFilter.connect(noiseGain);
+  noiseGain.gain.setValueAtTime(0.15, now);
+  noiseGain.connect(ctx.destination);
+  noise.start(now);
+}
+
+// ============== 敲擊邏輯 ==============
+let comboTimeout = null;
+function tap(e) {
+  const oldTier = getCurrentTier();
+
+  // 計數
+  state.count++;
+  state.todayCount++;
+
+  // 連擊
+  const now = Date.now();
+  if (now - state.lastTapTime < 1000) {
+    state.currentStreak++;
+    if (state.currentStreak > state.bestStreak) {
+      state.bestStreak = state.currentStreak;
+      localStorage.setItem('muyu_best_streak', state.bestStreak);
+    }
+  } else {
+    state.currentStreak = 1;
+  }
+  state.lastTapTime = now;
+
+  // 凌晨彩蛋
+  const hour = new Date().getHours();
+  if (hour >= 0 && hour < 5 && !state.midnightTapped) {
+    state.midnightTapped = true;
+    localStorage.setItem('muyu_midnight', '1');
+  }
+
+  // 連擊光環（5 連以上開啟）
+  if (state.currentStreak >= 5) {
+    muyuWrap.classList.add('combo-active');
+    clearTimeout(comboTimeout);
+    comboTimeout = setTimeout(() => muyuWrap.classList.remove('combo-active'), 1500);
+  }
+
+  // 持久化
+  localStorage.setItem('muyu_count', state.count);
+  localStorage.setItem('muyu_today_count', state.todayCount);
+  localStorage.setItem('muyu_today_date', state.todayDate);
+
+  // UI 更新
+  counterEl.textContent = state.count.toLocaleString();
+  todayEl.textContent = state.todayCount;
+  bestStreakEl.textContent = state.bestStreak;
+
+  counterEl.classList.remove('pulse');
+  void counterEl.offsetWidth;
+  counterEl.classList.add('pulse');
+
+  // 重設 idle 計時
+  resetIdle();
+
+  // 木魚動畫
+  muyuWrap.classList.remove('tapping');
+  void muyuWrap.offsetWidth;
+  muyuWrap.classList.add('tapping');
+  setTimeout(() => muyuWrap.classList.remove('tapping'), 100);
+
+  // 音效
+  playKnock();
+
+  // 震動
+  if (state.settings.vibrate && navigator.vibrate) {
+    navigator.vibrate(25);
+  }
+
+  // 飛字
+  if (state.settings.float) {
+    const float = document.createElement('div');
+    float.className = 'merit-float';
+    const phrases = ['功德 +1', '功德 +1', '功德 +1', '功德 +1', '阿彌陀佛', '善哉善哉'];
+    float.textContent = state.currentStreak >= 5 ? `功德 +${state.currentStreak} 連擊！` : phrases[Math.floor(Math.random() * phrases.length)];
+    // 從木魚上方飄出
+    const targetEl = document.querySelector('.muyu-target');
+    const wrapRect = muyuWrap.getBoundingClientRect();
+    const tRect = targetEl.getBoundingClientRect();
+    const baseX = tRect.left - wrapRect.left + tRect.width / 2;
+    float.style.left = (baseX + (Math.random() - 0.5) * 50) + 'px';
+    float.style.top = (tRect.top - wrapRect.top + 20) + 'px';
+    muyuWrap.appendChild(float);
+    setTimeout(() => float.remove(), 1200);
+  }
+
+  // 漣漪
+  if (state.settings.ripple) {
+    const ripple = document.createElement('div');
+    ripple.className = 'ripple';
+    const targetEl = document.querySelector('.muyu-target');
+    const wrapRect = muyuWrap.getBoundingClientRect();
+    const tRect = targetEl.getBoundingClientRect();
+    ripple.style.left = (tRect.left - wrapRect.left + tRect.width / 2) + 'px';
+    ripple.style.top = (tRect.top - wrapRect.top + tRect.height / 2) + 'px';
+    ripple.style.transform = 'translate(-50%, -50%)';
+    muyuWrap.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 700);
+  }
+
+  // 檢查境界升級
+  checkTierUp(oldTier);
+
+  // 檢查成就
+  checkAchievements();
+
+  // 隨機語錄
+  maybeShowQuote();
+}
+
+muyuWrap.addEventListener('click', tap);
+
+// 防止連點選取
+muyuWrap.addEventListener('selectstart', e => e.preventDefault());
+
+// ============== Modal 操作 ==============
+function showModal(id) { $(id).classList.add('show'); }
+function hideModal(id) { $(id).classList.remove('show'); }
+
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.onclick = () => hideModal(btn.dataset.close);
+});
+document.querySelectorAll('.modal-backdrop').forEach(b => {
+  b.addEventListener('click', e => {
+    if (e.target === b) b.classList.remove('show');
+  });
+});
+
+$('btnUpload').onclick = () => {
+  resetCropper();
+  showModal('uploadModal');
+};
+$('btnAchieve').onclick = () => { renderAchievements(); showModal('achieveModal'); };
+$('btnSettings').onclick = () => showModal('settingsModal');
+
+$('btnReset').onclick = () => {
+  if (!confirm('要把功德數歸零嗎？')) return;
+  state.count = 0;
+  state.todayCount = 0;
+  state.currentStreak = 0;
+  localStorage.setItem('muyu_count', 0);
+  localStorage.setItem('muyu_today_count', 0);
+  render();
+};
+
+$('btnResetAll').onclick = () => {
+  if (!confirm('清除所有資料（含上傳的圖片和最佳紀錄）？')) return;
+  localStorage.clear();
+  location.reload();
+};
+
+// ============== 設定開關 ==============
+['sound', 'vibrate', 'float', 'ripple'].forEach(k => {
+  const sw = $('sw' + k.charAt(0).toUpperCase() + k.slice(1));
+  sw.onclick = () => {
+    state.settings[k] = !state.settings[k];
+    localStorage.setItem('muyu_settings', JSON.stringify(state.settings));
+    renderSwitches();
+  };
+});
+
+// ============== 上傳裁切 ==============
+const cropper = {
+  canvas: null, ctx: null, img: null,
+  scale: 1, baseScale: 1, offsetX: 0, offsetY: 0,
+  isDragging: false, lastX: 0, lastY: 0,
+  cropSize: 280, // 在 canvas 中的裁切框邊長
+  shape: 'circle', // 'circle' or 'square'
+};
+
+function resetCropper() {
+  $('uploadStep1').style.display = 'block';
+  $('uploadStep2').style.display = 'none';
+  $('fileInput').value = '';
+  cropper.shape = 'circle';
+  document.querySelectorAll('.shape-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.shape === 'circle');
+  });
+}
+
+$('uploadZone').onclick = () => $('fileInput').click();
+$('fileInput').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => loadImageToCropper(ev.target.result);
+  reader.readAsDataURL(file);
+};
+
+function loadImageToCropper(dataUrl) {
+  $('uploadStep1').style.display = 'none';
+  $('uploadStep2').style.display = 'block';
+
+  const img = new Image();
+  img.onload = () => {
+    cropper.img = img;
+    const canvas = $('cropperCanvas');
+    cropper.canvas = canvas;
+    // 設定 canvas 解析度為實際顯示大小
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+    cropper.ctx = canvas.getContext('2d');
+    cropper.cropSize = Math.min(canvas.width, canvas.height) * 0.85;
+
+    // 計算基礎縮放：讓圖片的較短邊剛好等於 cropSize
+    const baseScale = cropper.cropSize / Math.min(img.width, img.height);
+    cropper.baseScale = baseScale;
+    cropper.scale = 1;
+    cropper.offsetX = 0;
+    cropper.offsetY = 0;
+    $('zoomSlider').value = 100;
+    drawCropper();
+  };
+  img.src = dataUrl;
+}
+
+function drawCropper() {
+  const { canvas, ctx, img, baseScale, scale, offsetX, offsetY, cropSize, shape } = cropper;
+  if (!canvas || !img) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // 圖片繪製
+  const realScale = baseScale * scale;
+  const drawW = img.width * realScale;
+  const drawH = img.height * realScale;
+  const cx = canvas.width / 2 + offsetX;
+  const cy = canvas.height / 2 + offsetY;
+  ctx.drawImage(img, cx - drawW/2, cy - drawH/2, drawW, drawH);
+
+  const cropX = (canvas.width - cropSize) / 2;
+  const cropY = (canvas.height - cropSize) / 2;
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+  const radius = cropSize / 2;
+
+  // 暗色遮罩 — 用 "evenodd" 規則做出鏤空效果
+  ctx.save();
+  ctx.beginPath();
+  // 外圍整個 canvas
+  ctx.rect(0, 0, canvas.width, canvas.height);
+  // 內部裁切區（反向繪製做出洞）
+  if (shape === 'circle') {
+    ctx.moveTo(centerX + radius, centerY);
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2, true);
+  } else {
+    ctx.rect(cropX + cropSize, cropY, -cropSize, cropSize); // 反向矩形
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.fill('evenodd');
+  ctx.restore();
+
+  // 框邊
+  ctx.strokeStyle = '#e8c573';
+  ctx.lineWidth = 2;
+  if (shape === 'circle') {
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.strokeRect(cropX, cropY, cropSize, cropSize);
+  }
+
+  // 三分線（只在方形時畫）
+  if (shape === 'square') {
+    ctx.strokeStyle = 'rgba(232, 197, 115, 0.4)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cropX + cropSize * i / 3, cropY);
+      ctx.lineTo(cropX + cropSize * i / 3, cropY + cropSize);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cropX, cropY + cropSize * i / 3);
+      ctx.lineTo(cropX + cropSize, cropY + cropSize * i / 3);
+      ctx.stroke();
+    }
+    // 角標
+    ctx.strokeStyle = '#e8c573';
+    ctx.lineWidth = 3;
+    const cornerLen = 16;
+    [[cropX, cropY, 1, 1], [cropX + cropSize, cropY, -1, 1],
+     [cropX, cropY + cropSize, 1, -1], [cropX + cropSize, cropY + cropSize, -1, -1]].forEach(([x, y, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(x, y + cornerLen * dy);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + cornerLen * dx, y);
+      ctx.stroke();
+    });
+  } else {
+    // 圓形：中心十字 + 邊緣 4 個小標記
+    ctx.strokeStyle = 'rgba(232, 197, 115, 0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(centerX - 8, centerY); ctx.lineTo(centerX + 8, centerY);
+    ctx.moveTo(centerX, centerY - 8); ctx.lineTo(centerX, centerY + 8);
+    ctx.stroke();
+  }
+}
+
+// 裁切器拖曳
+function getPos(e, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+  const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+  return { x, y };
+}
+
+['mousedown', 'touchstart'].forEach(ev => {
+  document.addEventListener(ev, (e) => {
+    const canvas = $('cropperCanvas');
+    if (!cropper.img || !canvas) return;
+    if (!$('uploadModal').classList.contains('show')) return;
+    if (e.target !== canvas) return;
+    const p = getPos(e, canvas);
+    cropper.isDragging = true;
+    cropper.lastX = p.x;
+    cropper.lastY = p.y;
+    e.preventDefault();
+  }, { passive: false });
+});
+
+['mousemove', 'touchmove'].forEach(ev => {
+  document.addEventListener(ev, (e) => {
+    if (!cropper.isDragging) return;
+    const canvas = $('cropperCanvas');
+    const p = getPos(e, canvas);
+    cropper.offsetX += p.x - cropper.lastX;
+    cropper.offsetY += p.y - cropper.lastY;
+    cropper.lastX = p.x;
+    cropper.lastY = p.y;
+    drawCropper();
+    e.preventDefault();
+  }, { passive: false });
+});
+
+['mouseup', 'touchend'].forEach(ev => {
+  document.addEventListener(ev, () => { cropper.isDragging = false; });
+});
+
+$('zoomSlider').oninput = (e) => {
+  cropper.scale = parseInt(e.target.value, 10) / 100;
+  drawCropper();
+};
+
+// 形狀切換
+document.querySelectorAll('.shape-tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.shape-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    cropper.shape = btn.dataset.shape;
+    drawCropper();
+  };
+});
+
+$('cropCancel').onclick = resetCropper;
+
+$('cropConfirm').onclick = () => {
+  // 把裁切結果繪到新 canvas
+  const { img, baseScale, scale, offsetX, offsetY, cropSize, shape } = cropper;
+  const realScale = baseScale * scale;
+
+  // 裁切框中心 = canvas 中心，src 中心 = img 中心 - offset/realScale
+  const srcCx = img.width / 2 - offsetX / realScale;
+  const srcCy = img.height / 2 - offsetY / realScale;
+  const srcSize = cropSize / realScale;
+  const sx = srcCx - srcSize / 2;
+  const sy = srcCy - srcSize / 2;
+
+  const outSize = 400;
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = outSize;
+  outCanvas.height = outSize;
+  const outCtx = outCanvas.getContext('2d');
+
+  if (shape === 'circle') {
+    // 用 clip 裁出圓形（外部透明）
+    outCtx.save();
+    outCtx.beginPath();
+    outCtx.arc(outSize / 2, outSize / 2, outSize / 2, 0, Math.PI * 2);
+    outCtx.closePath();
+    outCtx.clip();
+    outCtx.drawImage(img, sx, sy, srcSize, srcSize, 0, 0, outSize, outSize);
+    outCtx.restore();
+  } else {
+    outCtx.drawImage(img, sx, sy, srcSize, srcSize, 0, 0, outSize, outSize);
+  }
+
+  const dataUrl = outCanvas.toDataURL('image/png', 0.92);
+
+  state.customImages.push(dataUrl);
+  localStorage.setItem('muyu_customs', JSON.stringify(state.customImages));
+  state.currentImage = 'custom_' + (state.customImages.length - 1);
+  localStorage.setItem('muyu_current', state.currentImage);
+
+  hideModal('uploadModal');
+  renderPresets();
+  renderCurrentImage();
+};
+
+
+// ============== 啟動 ==============
+render();
+resetIdle();
+
+// 鍵盤敲擊（空白鍵）
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !document.querySelector('.modal-backdrop.show')) {
+    e.preventDefault();
+    tap();
+  }
+});
+
+// Konami code 彩蛋：↑↑↓↓ → 解鎖「天降功德」
+const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown'];
+let konamiIdx = 0;
+document.addEventListener('keydown', (e) => {
+  if (e.key === konami[konamiIdx]) {
+    konamiIdx++;
+    if (konamiIdx === konami.length) {
+      konamiIdx = 0;
+      // 天降 50 功德
+      for (let i = 0; i < 50; i++) setTimeout(() => tap(), i * 20);
+      popAchievement('天降功德', '↑↑↓↓ 觸發隱藏祝福');
+    }
+  } else {
+    konamiIdx = (e.key === konami[0]) ? 1 : 0;
+  }
+});
+
+// 首次需要使用者互動才能播放音訊
+document.addEventListener('click', () => {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  }
+}, { once: true });
+</script>
+</body>
+</html>
